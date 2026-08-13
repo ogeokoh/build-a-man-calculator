@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Build-A-Man Calculator — Fresh & Fit</title>
+<style>
+:root{
+  --bg:#050505;--panel:#0d0d0f;--panel2:#121216;--line:#24242b;--text:#f7f7f8;--muted:#a5a5ad;
+  --blue:#356df3;--red:#f20d18;--yellow:#f5bf35;--green:#37d77b;--orange:#ff7a2f;
+  --shadow:0 20px 80px rgba(0,0,0,.45);--radius:22px;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:
+ radial-gradient(1200px 500px at 50% -10%,rgba(53,109,243,.13),transparent 60%),
+ radial-gradient(900px 500px at 90% 20%,rgba(242,13,24,.08),transparent 55%),
+ var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit} button{cursor:pointer}
+a{color:#8eb0ff;text-decoration:none} a:hover{text-decoration:underline}
+.shell{max-width:1440px;margin:0 auto;padding:18px 24px 70px}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;
+ padding:10px 0 12px;background:linear-gradient(to bottom,rgba(5,5,5,.97),rgba(5,5,5,.82),transparent);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:14px}.brand img{width:210px;max-width:38vw;display:block}.prototype{font-size:11px;text-transform:uppercase;letter-spacing:.17em;color:#777}
+.top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.pillbtn,.ghostbtn{border:1px solid var(--line);background:#111114;color:#ddd;border-radius:999px;padding:9px 13px;font-weight:700;font-size:12px}
+.pillbtn:hover,.ghostbtn:hover{border-color:#444;background:#17171b}
+.data-pill{border:1px solid rgba(55,215,123,.25);background:rgba(55,215,123,.08);color:#83eca9;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:800;letter-spacing:.04em}
+.hero{padding:44px 0 28px;display:grid;grid-template-columns:1.2fr .8fr;align-items:end;gap:28px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:.17em;color:#a9b8df;font-weight:800}
+.eyebrow::before{content:"";width:28px;height:2px;background:linear-gradient(90deg,var(--blue),var(--red))}
+h1{font-size:clamp(42px,6vw,82px);line-height:.93;margin:13px 0 16px;letter-spacing:-.055em}
+h1 .blue{color:var(--blue)} h1 .red{color:var(--red)}
+.hero p{margin:0;color:#b4b4bd;font-size:clamp(15px,1.4vw,19px);line-height:1.6;max-width:760px}
+.hero-note{justify-self:end;max-width:420px;border-left:2px solid #2d2d34;padding:6px 0 6px 18px;color:#8d8d95;font-size:13px;line-height:1.6}
+.grid{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(380px,.87fr);gap:22px;align-items:start}
+.form-panel,.result-panel{background:linear-gradient(180deg,rgba(18,18,22,.96),rgba(10,10,12,.98));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.form-panel{padding:24px}.result-panel{position:sticky;top:78px;overflow:hidden}
+.section{padding:22px 0;border-bottom:1px solid #202027}.section:first-child{padding-top:0}.section:last-child{border-bottom:0;padding-bottom:0}
+.section-title{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.section-title h3{font-size:17px;margin:0;letter-spacing:-.02em}.section-title p{font-size:12px;color:#85858d;margin:5px 0 0;line-height:1.45}
+.num{width:28px;height:28px;border-radius:9px;background:#18181e;border:1px solid #292931;display:grid;place-items:center;font-size:11px;font-weight:900;color:#8faeff;flex:0 0 auto}
+.title-left{display:flex;gap:11px}
+.segment{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.seg-btn,.choice,.chip{border:1px solid #2c2c34;background:#131317;color:#bdbdc5;border-radius:13px;padding:12px 14px;font-weight:800;transition:.18s}
+.seg-btn:hover,.choice:hover,.chip:hover{border-color:#4b4b56;color:#fff}
+.seg-btn.active{background:linear-gradient(135deg,rgba(53,109,243,.18),rgba(53,109,243,.08));border-color:var(--blue);color:#fff;box-shadow:inset 0 0 0 1px rgba(53,109,243,.12)}
+.choices{display:flex;flex-wrap:wrap;gap:8px}.choice,.chip{padding:9px 12px;font-size:12px}
+.choice.active,.chip.active{border-color:#586eff;background:#1a1f34;color:#fff}.chip.any.active{border-color:#4f4f58;background:#1a1a1f}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.range-wrap{padding:8px 0 1px}.range-values{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.bigvalue{font-size:30px;font-weight:900;letter-spacing:-.04em}.unit{font-size:12px;color:#7f7f87}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fieldlabel{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#74747c;font-weight:800;margin-bottom:7px}
+.selectlike,input[type=number]{width:100%;border:1px solid #2d2d35;background:#111115;color:#fff;border-radius:12px;padding:11px 12px;outline:none}
+input[type=number]:focus,.selectlike:focus{border-color:#546ff7}
+.income-display{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:8px}
+.income-display .money{font-size:34px;font-weight:950;letter-spacing:-.05em}
+.presets{display:flex;gap:6px;overflow:auto;padding:7px 0 2px}.preset{white-space:nowrap;border:1px solid #2a2a31;background:#121216;color:#999;border-radius:999px;padding:7px 10px;font-size:11px;font-weight:800}.preset:hover{color:#fff;border-color:#444}
+.advanced summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:900}.advanced summary::-webkit-details-marker{display:none}
+.advanced summary span:last-child{color:#707078;font-size:12px}.advanced[open] summary span:last-child{transform:rotate(180deg)}
+.advanced-body{padding-top:10px}.subsection{padding:16px 0;border-top:1px solid #202027}.subsection:first-child{border-top:0}
+.subsection h4{margin:0 0 10px;font-size:13px}.subsection p{margin:-4px 0 10px;font-size:11px;color:#777}
+.calculate{width:100%;border:0;border-radius:16px;padding:16px;background:linear-gradient(105deg,var(--blue) 0 47%,#fff 47% 49%,var(--red) 49% 100%);color:#fff;font-size:15px;font-weight:950;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 15px 30px rgba(40,75,200,.18);transition:.2s}
+.calculate:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.helper{font-size:10px;color:#666;text-align:center;margin-top:9px;line-height:1.45}
+.result-head{padding:20px 22px;border-bottom:1px solid #202027;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.result-head .kicker{font-size:11px;color:#85858d;text-transform:uppercase;letter-spacing:.13em;font-weight:900}.result-head .host-badge{font-size:10px;color:#819fff;border:1px solid #2d3f82;background:#111832;padding:5px 8px;border-radius:999px;display:none}
+.result-main{padding:28px 25px 22px;min-height:420px;display:flex;flex-direction:column;justify-content:center;text-align:center;position:relative}
+.result-main::before{content:"";position:absolute;inset:-90px -40px auto;height:220px;background:radial-gradient(circle,rgba(53,109,243,.14),transparent 65%);pointer-events:none}
+.ready-icon{font-size:62px;filter:grayscale(1);opacity:.28}.ready h2{margin:8px 0 8px;font-size:25px}.ready p{margin:0 auto;color:#777;max-width:330px;font-size:13px;line-height:1.6}
+.result-live{display:none}
+.percent{font-size:clamp(64px,8vw,106px);line-height:.9;font-weight:1000;letter-spacing:-.075em;margin:4px 0 12px;text-shadow:0 0 40px rgba(53,109,243,.14)}
+.rarity-label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:950;margin-bottom:10px}
+.icons{font-size:31px;letter-spacing:6px;min-height:42px;filter:drop-shadow(0 7px 14px rgba(0,0,0,.35))}
+.onein{font-size:18px;font-weight:850;margin-top:12px}.pool{font-size:13px;color:#999;margin-top:5px}
+.punchline{margin:18px auto 0;max-width:420px;border:1px solid #2a2a32;background:#101014;border-radius:14px;padding:12px 14px;color:#c4c4ca;font-size:12px;line-height:1.55}
+.breakdown{display:none;padding:0 22px 20px}.breakdown h4{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#73737b;margin:4px 0 10px}.killer{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 0;border-top:1px solid #1e1e24;font-size:12px}.killer strong{font-size:11px}.killer .retain{color:#8fa9ff;font-weight:900}
+.result-actions{display:none;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 22px 22px}.action{border:1px solid #2b2b33;background:#121216;color:#ddd;border-radius:12px;padding:10px 8px;font-size:11px;font-weight:850}.action:hover{background:#18181d;border-color:#41414b}
+.nextguest{display:none;margin:0 22px 22px;width:calc(100% - 44px);border:1px solid #3d1d21;background:rgba(242,13,24,.07);color:#ff7179;border-radius:13px;padding:11px;font-size:11px;font-weight:900}
+.method-note{padding:15px 22px;background:#0a0a0d;border-top:1px solid #202027;font-size:10px;color:#686871;line-height:1.55}
+footer{max-width:920px;margin:36px auto 0;text-align:center;color:#5f5f66;font-size:10px;line-height:1.6}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}.modal-card{width:min(820px,100%);max-height:88vh;overflow:auto;background:#101014;border:1px solid #303038;border-radius:22px;box-shadow:var(--shadow)}
+.modal-top{position:sticky;top:0;background:rgba(16,16,20,.96);backdrop-filter:blur(8px);padding:18px 20px;border-bottom:1px solid #292930;display:flex;justify-content:space-between;align-items:center}
+.modal-top h2{font-size:18px;margin:0}.close{border:0;background:#1d1d23;color:#bbb;width:34px;height:34px;border-radius:50%}
+.modal-body{padding:20px;color:#b9b9c0;font-size:12px;line-height:1.65}.modal-body h3{color:#fff;font-size:14px;margin:20px 0 6px}.modal-body h3:first-child{margin-top:0}.source{padding:10px 0;border-top:1px solid #24242a}.source:first-of-type{border-top:0}
+.source strong{display:block;color:#ddd}.source span{color:#777}
+.tooltip{display:inline-flex;width:16px;height:16px;align-items:center;justify-content:center;border:1px solid #3b3b43;border-radius:50%;font-size:9px;color:#85858d;margin-left:5px}
+body.host .form-panel{padding:18px} body.host .section{padding:14px 0} body.host .section-title p,body.host .helper,body.host .hero-note{display:none}
+body.host .result-panel{top:68px} body.host .result-main{min-height:510px} body.host .result-head .host-badge{display:block}
+body.host .percent{font-size:clamp(90px,11vw,145px)} body.host .icons{font-size:42px}
+@media(max-width:980px){
+ .hero{grid-template-columns:1fr}.hero-note{justify-self:start}.grid{grid-template-columns:1fr}.result-panel{position:relative;top:auto}.result-main{min-height:360px}
+}
+@media(max-width:600px){
+ .shell{padding:12px 12px 50px}.topbar{align-items:flex-start}.brand img{width:155px}.prototype{display:none}.data-pill{display:none}
+ .hero{padding:28px 4px 20px}.form-panel{padding:17px;border-radius:17px}.result-panel{border-radius:17px}.row2{grid-template-columns:1fr}
+ .section{padding:18px 0}.result-actions{grid-template-columns:1fr 1fr}.result-actions .action:last-child{grid-column:1/-1}
+ .percent{font-size:72px}.icons{font-size:27px;letter-spacing:3px}.top-actions{gap:5px}.pillbtn{padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <img alt="Fresh & Fit Podcast" src="data:image/webp;base64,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">
+      <div class="prototype">Interactive prototype</div>
+    </div>
+    <div class="top-actions">
+      <div class="data-pill">DATA PACK 2026.1 • OFFLINE</div>
+      <button class="pillbtn" id="methodBtn">Methodology</button>
+      <button class="pillbtn" id="hostBtn">Host Mode: Off</button>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Fresh & Fit Standards Reality Check</div>
+      <h1>BUILD-A-<span class="blue">MAN</span><br><span class="red">CALCULATOR</span></h1>
+      <p>Pick the traits. Run the numbers. See how much of the U.S. dating pool is statistically left.</p>
+    </div>
+    <div class="hero-note">Built for fast live-show use. No login, no server, no paid API, and no ongoing hosting cost required. Results are modeled population estimates, not guarantees about individual people.</div>
+  </section>
+
+  <main class="grid">
+    <section class="form-panel">
+      <div class="section">
+        <div class="section-title">
+          <div class="title-left"><div class="num">01</div><div><h3>Who are you looking for?</h3><p>U.S. adults only. Men is the default show mode.</p></div></div>
+        </div>
+        <div class="segment">
+          <button class="seg-btn active" data-sex="men">Looking for Men</button>
+          <button class="seg-btn" data-sex="women">Looking for Women</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <div class="title-left"><div class="num">02</div><div><h3>Age range</h3><p>Choose the youngest and oldest age you would date.</p></div></div>
+        </div>
+        <div class="dual">
+          <div><div class="fieldlabel">Minimum age</div><input type="number" id="ageMin" value="25" min="18" max="85"></div>
+          <div><div class="fieldlabel">Maximum age</div><input type="number" id="ageMax" value="40" min="18" max="85"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <div class="title-left"><div class="num">03</div><div><h3>Minimum height</h3><p>Measured adult height model calibrated to CDC/NHANES.</p></div></div>
+        </div>
+        <div class="choices" id="heightAnyWrap"><button class="choice active" id="heightAny">Doesn't matter</button></div>
+        <div class="range-wrap" id="heightControls" style="opacity:.42">
+          <div class="range-values"><div class="bigvalue" id="heightLabel">5'10"</div><div class="unit">minimum</div></div>
+          <input type="range" id="height" min="56" max="84" value="70" step="1">
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <div class="title-left"><div class="num">04</div><div><h3>Race / ethnicity</h3><p>Select all groups you would consider. Categories are modeled as mutually exclusive for calculation.</p></div></div>
+        </div>
+        <div class="choices" id="raceChoices">
+          <button class="chip any active" data-value="any">Any</button>
+          <button class="chip" data-value="white">White, non-Hispanic</button>
+          <button class="chip" data-value="black">Black</button>
+          <button class="chip" data-value="hispanic">Hispanic / Latino</button>
+          <button class="chip" data-value="asian">Asian</button>
+          <button class="chip" data-value="other">Other / Multiracial</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <div class="title-left"><div class="num">05</div><div><h3>Minimum annual personal income</h3><p>CPS ASEC 2024 income distribution, with modeled extrapolation above $250K.</p></div></div>
+        </div>
+        <div class="income-display"><div class="money" id="incomeLabel">$0</div><div style="width:130px"><div class="fieldlabel">Custom</div><input type="number" id="incomeCustom" min="0" max="5000000" step="5000" value="0"></div></div>
+        <input type="range" id="incomeRange" min="0" max="13" value="0" step="1">
+        <div class="presets" id="presets">
+          <button class="preset" data-v="50000">$50K</button><button class="preset" data-v="75000">$75K</button><button class="preset" data-v="100000">$100K</button>
+          <button class="preset" data-v="150000">$150K</button><button class="preset" data-v="200000">$200K</button><button class="preset" data-v="300000">$300K</button>
+          <button class="preset" data-v="500000">$500K</button><button class="preset" data-v="1000000">$1M+</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <div class="title-left"><div class="num">06</div><div><h3>Relationship status</h3><p>“Single” means not currently married. “Never married” is stricter.</p></div></div>
+        </div>
+        <div class="choices" id="maritalChoices">
+          <button class="choice active" data-value="any">Any</button>
+          <button class="choice" data-value="single">Single / not married</button>
+          <button class="choice" data-value="never">Never married</button>
+          <button class="choice" data-value="married">Married</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <div class="title-left"><div class="num">07</div><div><h3>Body composition</h3><p>“Athletic / lean” is a modeled entertainment estimate, not a CDC medical category.</p></div></div>
+        </div>
+        <div class="choices" id="bodyChoices">
+          <button class="choice active" data-value="any">Doesn't matter</button>
+          <button class="choice" data-value="nonobese">Non-obese</button>
+          <button class="choice" data-value="healthy">Healthy BMI range</button>
+          <button class="choice" data-value="athletic">Athletic / lean</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <div class="title-left"><div class="num">08</div><div><h3>Sexual orientation</h3><p>2025 Gallup rates, age-adjusted in the model.</p></div></div>
+        </div>
+        <div class="choices" id="orientationChoices">
+          <button class="choice active" data-value="any">Any</button>
+          <button class="choice" data-value="straight">Straight</button>
+          <button class="choice" data-value="gay">Gay / lesbian</button>
+          <button class="choice" data-value="bi">Bisexual</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <div class="title-left"><div class="num">09</div><div><h3>Faith</h3><p>Select all faith categories you would consider.</p></div></div>
+        </div>
+        <div class="choices" id="religionChoices">
+          <button class="chip any active" data-value="any">Any</button>
+          <button class="chip" data-value="christian">Christian</button>
+          <button class="chip" data-value="jewish">Jewish</button>
+          <button class="chip" data-value="muslim">Muslim</button>
+          <button class="chip" data-value="otherfaith">Other faith</button>
+          <button class="chip" data-value="unaffiliated">Unaffiliated</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <div class="title-left"><div class="num">10</div><div><h3>Political alignment</h3><p>Based on Pew's 2026 U.S. adult party-affiliation reference survey.</p></div></div>
+        </div>
+        <div class="choices" id="politicsChoices">
+          <button class="choice active" data-value="any">Doesn't matter</button>
+          <button class="choice" data-value="rep">Republican / lean R</button>
+          <button class="choice" data-value="dem">Democrat / lean D</button>
+          <button class="choice" data-value="ind">No lean / other</button>
+        </div>
+      </div>
+
+      <details class="section advanced">
+        <summary><span>Advanced Standards</span><span>⌄</span></summary>
+        <div class="advanced-body">
+          <div class="subsection">
+            <h4>Education</h4>
+            <p>U.S. Census ACS 2024 educational attainment.</p>
+            <div class="choices" id="educationChoices">
+              <button class="choice active" data-value="any">Doesn't matter</button>
+              <button class="choice" data-value="hs">High school+</button>
+              <button class="choice" data-value="assoc">Associate's+</button>
+              <button class="choice" data-value="bachelors">Bachelor's+</button>
+              <button class="choice" data-value="graduate">Graduate degree</button>
+            </div>
+          </div>
+          <div class="subsection">
+            <h4>Children</h4>
+            <p>Biological-child status is modeled from CDC/NSFG fertility patterns by age.</p>
+            <div class="choices" id="childrenChoices">
+              <button class="choice active" data-value="any">Doesn't matter</button>
+              <button class="choice" data-value="nokids">No children</button>
+              <button class="choice" data-value="haskids">Has children</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="section">
+        <button class="calculate" id="calculateBtn">Run The Numbers</button>
+        <div class="helper">Shortcut: press Enter to calculate. Host mode also enables N = next guest and F = fullscreen result.</div>
+      </div>
+    </section>
+
+    <aside class="result-panel" id="resultPanel">
+      <div class="result-head"><div><div class="kicker">Your estimated U.S. dating pool</div></div><div class="host-badge">HOST MODE</div></div>
+      <div class="result-main" id="resultMain">
+        <div class="ready" id="ready">
+          <div class="ready-icon">🎯</div><h2>Build your standards</h2><p>Your result will show the percentage, estimated national pool, 1-in-X rarity, and the filters shrinking the pool most.</p>
+        </div>
+        <div class="result-live" id="resultLive">
+          <div class="rarity-label" id="rarityLabel">—</div>
+          <div class="percent" id="percent">0%</div>
+          <div class="icons" id="icons"></div>
+          <div class="onein" id="onein"></div>
+          <div class="pool" id="pool"></div>
+          <div class="punchline" id="punchline"></div>
+        </div>
+      </div>
+      <div class="breakdown" id="breakdown"><h4>Biggest pool shrinkers</h4><div id="killerList"></div></div>
+      <div class="result-actions" id="resultActions">
+        <button class="action" id="copyBtn">Copy result</button>
+        <button class="action" id="shareBtn">Save share card</button>
+        <button class="action" id="fullBtn">Fullscreen</button>
+      </div>
+      <button class="nextguest" id="nextGuest">Next Guest • Reset</button>
+      <div class="method-note">Modeled estimate using the latest public data pack available for this build. Cross-source traits are not all observed in one survey, so the result should be treated as a reality-check estimate rather than an exact count.</div>
+    </aside>
+  </main>
+
+  <footer>Fresh & Fit branding used for this prototype at the user's request. This standalone file makes no network calls after opening. Data pack assembled August 2026 from public U.S. demographic and survey sources.</footer>
+</div>
+
+<div class="modal" id="methodModal" role="dialog" aria-modal="true" aria-labelledby="methodTitle">
+  <div class="modal-card">
+    <div class="modal-top"><h2 id="methodTitle">How the calculator works</h2><button class="close" id="methodClose">×</button></div>
+    <div class="modal-body">
+      <h3>Calculation model</h3>
+      <p>The calculator estimates the share of U.S. adults of the selected sex who satisfy all active filters. Age is calculated from 2024 ACS population counts. Income is conditioned on selected race/ethnicity and adjusted by age-band earnings patterns. Marital status, body composition, sexual orientation, education, and child status are age-conditioned where the source data support it. Height uses a normal-distribution approximation calibrated to measured CDC/NHANES adult height.</p>
+      <p>Because no single national dataset contains every dating preference together, cross-source traits are combined multiplicatively. That means correlations not explicitly modeled can move the real answer higher or lower. The app intentionally labels results as estimates and avoids fake precision.</p>
+      <h3>Rarity meter</h3>
+      <p>More unicorns = a smaller modeled pool. The meter is entertainment framing; the percentage and estimated count are the substantive outputs.</p>
+      <h3>Core data sources</h3>
+      <div class="source"><strong>U.S. Census Bureau — 2024 American Community Survey</strong><span>S0101 Age and Sex; B12002/S1201 marital status; S1501 educational attainment.</span></div>
+      <div class="source"><strong>U.S. Census Bureau — CPS ASEC 2025, reporting 2024 income</strong><span>PINC-11 personal income distribution for males and females, including race/ethnicity breakdowns.</span></div>
+      <div class="source"><strong>CDC/NCHS — NHANES August 2021–August 2023</strong><span>Measured adult height and BMI; adult obesity prevalence by sex and age.</span></div>
+      <div class="source"><strong>Pew Research Center — 2023–24 Religious Landscape Study</strong><span>U.S. adult religious composition and gender differences.</span></div>
+      <div class="source"><strong>Pew Research Center — 2026 NPORS party affiliation</strong><span>Rep/lean Rep, Dem/lean Dem and no-lean shares by gender.</span></div>
+      <div class="source"><strong>Gallup — 2025 LGBTQ+ identification update, published 2026</strong><span>Sexual-orientation/LGBTQ+ identification patterns by age and gender.</span></div>
+      <div class="source"><strong>CDC/NCHS — National Survey of Family Growth</strong><span>Fertility and biological-child patterns used to model the optional children filter.</span></div>
+      <h3>Offline / zero-maintenance architecture</h3>
+      <p>All data tables, styling, calculations, and share-card logic are embedded in this one HTML file. It requires no database, API key, account, framework, CDN, or paid hosting. You can open it directly from a computer or deploy the same file to any free static host.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const INCOME_DATA={"men":{"all":[[0,2500,17660,143],[2500,5000,1955,3569],[5000,7500,1986,6064],[7500,10000,1676,8670],[10000,12500,3417,11190],[12500,15000,2665,13690],[15000,17500,3249,15970],[17500,20000,2282,18580],[20000,22500,3808,20830],[22500,25000,2370,23710],[25000,27500,3635,25830],[27500,30000,2040,28560],[30000,32500,4715,30750],[32500,35000,1920,33660],[35000,37500,3704,35810],[37500,40000,2101,38540],[40000,42500,4031,40660],[42500,45000,1685,43650],[45000,47500,3180,45720],[47500,50000,2063,48490],[50000,52500,4608,50700],[52500,55000,1634,53650],[55000,57500,2440,55850],[57500,60000,1291,58590],[60000,62500,4086,60610],[62500,65000,1254,63590],[65000,67500,1975,65750],[67500,70000,1198,68600],[70000,72500,2684,70750],[72500,75000,1160,73640],[75000,77500,2466,75650],[77500,80000,1025,78620],[80000,82500,2399,80720],[82500,85000,1041,83620],[85000,87500,1589,85820],[87500,90000,841,88700],[90000,92500,1658,90690],[92500,95000,767,93600],[95000,97500,1189,95890],[97500,100000,706,98700],[100000,150000,14610,119200],[150000,200000,7077,168200],[200000,250000,3244,218000],[250000,null,5138,445300]],"white":[[0,2500,8197,173],[2500,5000,1135,3532],[5000,7500,1019,6027],[7500,10000,839,8691],[10000,12500,1615,11230],[12500,15000,1404,13720],[15000,17500,1690,16020],[17500,20000,1315,18630],[20000,22500,2120,20880],[22500,25000,1417,23700],[25000,27500,1802,25890],[27500,30000,1260,28610],[30000,32500,2398,30880],[32500,35000,1200,33660],[35000,37500,1931,35930],[37500,40000,1200,38550],[40000,42500,2065,40790],[42500,45000,1046,43670],[45000,47500,1780,45800],[47500,50000,1295,48580],[50000,52500,2445,50800],[52500,55000,957,53700],[55000,57500,1517,55890],[57500,60000,925,58630],[60000,62500,2230,60740],[62500,65000,957,63610],[65000,67500,1285,65770],[67500,70000,857,68640],[70000,72500,1737,70790],[72500,75000,816,73670],[75000,77500,1650,75720],[77500,80000,700,78700],[80000,82500,1570,80800],[82500,85000,730,83620],[85000,87500,1095,85900],[87500,90000,639,88740],[90000,92500,1034,90750],[92500,95000,606,93590],[95000,97500,816,95960],[97500,100000,524,98710],[100000,150000,10300,119500],[150000,200000,5106,168400],[200000,250000,2351,218200],[250000,null,3782,446600]],"black":[[0,2500,3149,117],[2500,5000,265,3723],[5000,7500,253,6222],[7500,10000,308,8732],[10000,12500,621,11200],[12500,15000,476,13690],[15000,17500,542,15920],[17500,20000,392,18510],[20000,22500,595,20860],[22500,25000,324,23700],[25000,27500,620,25970],[27500,30000,272,28530],[30000,32500,610,30660],[32500,35000,287,33650],[35000,37500,545,35660],[37500,40000,265,38460],[40000,42500,551,40530],[42500,45000,200,43600],[45000,47500,460,45670],[47500,50000,226,48430],[50000,52500,677,50570],[52500,55000,236,53570],[55000,57500,223,55850],[57500,60000,126,58560],[60000,62500,563,60540],[62500,65000,94,63440],[65000,67500,188,65800],[67500,70000,106,68410],[70000,72500,266,70690],[72500,75000,118,73830],[75000,77500,270,75560],[77500,80000,103,78530],[80000,82500,223,80680],[82500,85000,108,83540],[85000,87500,126,85520],[87500,90000,67,null],[90000,92500,192,90690],[92500,95000,46,null],[95000,97500,100,95760],[97500,100000,64,null],[100000,150000,1197,118700],[150000,200000,450,167600],[200000,250000,188,219800],[250000,null,230,440200]],"asian":[[0,2500,1290,176],[2500,5000,107,3766],[5000,7500,159,6039],[7500,10000,104,8549],[10000,12500,200,11170],[12500,15000,159,13580],[15000,17500,164,15930],[17500,20000,118,18450],[20000,22500,180,20670],[22500,25000,121,23650],[25000,27500,185,25910],[27500,30000,70,null],[30000,32500,254,30730],[32500,35000,103,33690],[35000,37500,176,35730],[37500,40000,125,38460],[40000,42500,229,40770],[42500,45000,84,43590],[45000,47500,136,45520],[47500,50000,104,48480],[50000,52500,302,50660],[52500,55000,96,53410],[55000,57500,159,55870],[57500,60000,68,null],[60000,62500,293,60380],[62500,65000,56,null],[65000,67500,135,65650],[67500,70000,58,null],[70000,72500,131,70560],[72500,75000,69,null],[75000,77500,102,75470],[77500,80000,42,null],[80000,82500,173,80690],[82500,85000,67,null],[85000,87500,79,85760],[87500,90000,45,null],[90000,92500,133,90640],[92500,95000,40,null],[95000,97500,102,95910],[97500,100000,42,null],[100000,150000,1187,119100],[150000,200000,840,168000],[200000,250000,429,215300],[250000,null,676,426900]],"hispanic":[[0,2500,4476,105],[2500,5000,427,3593],[5000,7500,513,6084],[7500,10000,362,8627],[10000,12500,912,11120],[12500,15000,566,13650],[15000,17500,830,15870],[17500,20000,433,18550],[20000,22500,869,20690],[22500,25000,472,23780],[25000,27500,954,25590],[27500,30000,389,28410],[30000,32500,1392,30540],[32500,35000,309,33640],[35000,37500,1047,35660],[37500,40000,484,38560],[40000,42500,1130,40450],[42500,45000,323,43690],[45000,47500,754,45610],[47500,50000,371,48280],[50000,52500,1098,50590],[52500,55000,326,53580],[55000,57500,497,55710],[57500,60000,160,58480],[60000,62500,961,60440],[62500,65000,129,63590],[65000,67500,358,65720],[67500,70000,147,68450],[70000,72500,511,70660],[72500,75000,162,73440],[75000,77500,431,75440],[77500,80000,163,78470],[80000,82500,416,80470],[82500,85000,129,83550],[85000,87500,260,85580],[87500,90000,89,88650],[90000,92500,255,90480],[92500,95000,52,null],[95000,97500,144,95690],[97500,100000,66,null],[100000,150000,1730,118000],[150000,200000,608,167400],[200000,250000,219,218200],[250000,null,393,466700]]},"women":{"all":[[0,2500,26630,173],[2500,5000,2901,3620],[5000,7500,3037,6003],[7500,10000,2713,8725],[10000,12500,4922,11190],[12500,15000,4445,13690],[15000,17500,4889,16010],[17500,20000,3751,18590],[20000,22500,5242,20940],[22500,25000,3680,23660],[25000,27500,4664,25940],[27500,30000,2900,28650],[30000,32500,4950,30810],[32500,35000,2429,33630],[35000,37500,4189,35820],[37500,40000,2407,38590],[40000,42500,4218,40790],[42500,45000,1833,43600],[45000,47500,3205,45820],[47500,50000,1955,48530],[50000,52500,4002,50710],[52500,55000,1719,53660],[55000,57500,2478,55830],[57500,60000,1289,58590],[60000,62500,3399,60610],[62500,65000,1197,63670],[65000,67500,2097,65780],[67500,70000,1058,68610],[70000,72500,2210,70840],[72500,75000,1057,73620],[75000,77500,1892,75830],[77500,80000,868,78580],[80000,82500,1773,80780],[82500,85000,766,83580],[85000,87500,1092,85890],[87500,90000,574,88660],[90000,92500,1249,90810],[92500,95000,569,93560],[95000,97500,903,95970],[97500,100000,577,98620],[100000,150000,9299,118100],[150000,200000,3636,168200],[200000,250000,1533,217600],[250000,null,1883,450300]],"white":[[0,2500,12480,218],[2500,5000,1600,3590],[5000,7500,1586,6049],[7500,10000,1470,8769],[10000,12500,2733,11260],[12500,15000,2666,13690],[15000,17500,2800,16040],[17500,20000,2468,18610],[20000,22500,3004,21010],[22500,25000,2196,23680],[25000,27500,2745,26040],[27500,30000,1821,28700],[30000,32500,2680,30920],[32500,35000,1522,33640],[35000,37500,2487,35860],[37500,40000,1560,38650],[40000,42500,2439,40870],[42500,45000,1262,43580],[45000,47500,1883,45880],[47500,50000,1235,48570],[50000,52500,2313,50790],[52500,55000,1159,53690],[55000,57500,1512,55900],[57500,60000,858,58600],[60000,62500,2179,60690],[62500,65000,846,63630],[65000,67500,1346,65810],[67500,70000,699,68580],[70000,72500,1430,70910],[72500,75000,707,73660],[75000,77500,1247,75890],[77500,80000,649,78590],[80000,82500,1186,80850],[82500,85000,534,83590],[85000,87500,692,85970],[87500,90000,472,88640],[90000,92500,856,90870],[92500,95000,405,93580],[95000,97500,608,96020],[97500,100000,408,98630],[100000,150000,6272,118200],[150000,200000,2407,168100],[200000,250000,1024,218800],[250000,null,1309,441200]],"black":[[0,2500,3688,185],[2500,5000,395,3670],[5000,7500,444,5855],[7500,10000,403,8712],[10000,12500,794,11200],[12500,15000,701,13750],[15000,17500,821,16100],[17500,20000,457,18550],[20000,22500,791,20930],[22500,25000,594,23670],[25000,27500,663,25850],[27500,30000,401,28600],[30000,32500,823,30660],[32500,35000,311,33570],[35000,37500,614,35710],[37500,40000,325,38470],[40000,42500,592,40680],[42500,45000,197,43720],[45000,47500,514,45820],[47500,50000,279,48430],[50000,52500,671,50650],[52500,55000,229,53590],[55000,57500,448,55730],[57500,60000,166,58560],[60000,62500,459,60540],[62500,65000,132,63890],[65000,67500,284,65830],[67500,70000,141,68750],[70000,72500,324,70690],[72500,75000,159,73520],[75000,77500,288,75800],[77500,80000,71,null],[80000,82500,221,80670],[82500,85000,81,83550],[85000,87500,155,85590],[87500,90000,45,null],[90000,92500,91,90560],[92500,95000,54,null],[95000,97500,82,95740],[97500,100000,60,null],[100000,150000,980,117000],[150000,200000,323,169900],[200000,250000,118,217100],[250000,null,132,499200]],"asian":[[0,2500,2597,109],[2500,5000,226,3599],[5000,7500,252,6087],[7500,10000,193,8700],[10000,12500,273,11070],[12500,15000,274,13570],[15000,17500,271,15830],[17500,20000,173,18390],[20000,22500,268,20750],[22500,25000,199,23490],[25000,27500,256,25810],[27500,30000,120,28500],[30000,32500,290,30750],[32500,35000,105,33650],[35000,37500,214,36040],[37500,40000,108,38420],[40000,42500,231,40640],[42500,45000,78,43780],[45000,47500,178,45800],[47500,50000,128,48440],[50000,52500,244,50440],[52500,55000,108,53680],[55000,57500,117,55740],[57500,60000,67,null],[60000,62500,187,60340],[62500,65000,58,null],[65000,67500,123,65850],[67500,70000,74,null],[70000,72500,171,70630],[72500,75000,37,null],[75000,77500,117,75650],[77500,80000,57,null],[80000,82500,132,80540],[82500,85000,75,83570],[85000,87500,90,85930],[87500,90000,20,null],[90000,92500,115,90800],[92500,95000,18,null],[95000,97500,92,95810],[97500,100000,30,null],[100000,150000,958,118900],[150000,200000,500,168700],[200000,250000,235,214400],[250000,null,226,416300]],"hispanic":[[0,2500,7386,111],[2500,5000,594,3640],[5000,7500,637,5950],[7500,10000,535,8654],[10000,12500,1036,11040],[12500,15000,763,13670],[15000,17500,877,15910],[17500,20000,566,18540],[20000,22500,1134,20810],[22500,25000,650,23620],[25000,27500,949,25760],[27500,30000,513,28570],[30000,32500,1077,30640],[32500,35000,455,33650],[35000,37500,813,35750],[37500,40000,393,38480],[40000,42500,901,40690],[42500,45000,263,43530],[45000,47500,585,45630],[47500,50000,273,48450],[50000,52500,724,50540],[52500,55000,194,53540],[55000,57500,357,55720],[57500,60000,199,58620],[60000,62500,493,60400],[62500,65000,145,63700],[65000,67500,321,65590],[67500,70000,134,68450],[70000,72500,274,70730],[72500,75000,130,73460],[75000,77500,236,75660],[77500,80000,83,78550],[80000,82500,201,80650],[82500,85000,69,null],[85000,87500,132,85850],[87500,90000,39,null],[90000,92500,182,90650],[92500,95000,62,null],[95000,97500,98,95960],[97500,100000,60,null],[100000,150000,942,117000],[150000,200000,332,166800],[200000,250000,136,214600],[250000,null,150,473500]]}};
+
+const DATA={
+  ageBands:[
+    {lo:18,hi:20,total:22449564*0.4,men:11503628*0.4},
+    {lo:20,hi:25,total:22232555,men:11386304},
+    {lo:25,hi:30,total:22323951,men:11310221},
+    {lo:30,hi:35,total:23874454,men:12049960},
+    {lo:35,hi:40,total:23255856,men:11736345},
+    {lo:40,hi:45,total:22701029,men:11427109},
+    {lo:45,hi:50,total:20348201,men:10142209},
+    {lo:50,hi:55,total:20474684,men:10186138},
+    {lo:55,hi:60,total:19958796,men:9826949},
+    {lo:60,hi:65,total:21728465,men:10571031},
+    {lo:65,hi:70,total:19356883,men:9189235},
+    {lo:70,hi:75,total:16228208,men:7555183},
+    {lo:75,hi:80,total:11962541,men:5403472},
+    {lo:80,hi:85,total:7354498,men:3166864},
+    {lo:85,hi:95,total:6343153,men:2368557,plus:true}
+  ],
+  race:{white:.563,black:.121,hispanic:.200,asian:.063,other:.053},
+  height:{men:{mean:68.9,sd:2.9},women:{mean:63.5,sd:2.7}},
+  politics:{men:{rep:.49,dem:.43,ind:.08},women:{rep:.38,dem:.52,ind:.10}},
+  religion:{men:{christian:.60,jewish:.02,muslim:.01,otherfaith:.06,unaffiliated:.31},women:{christian:.66,jewish:.01,muslim:.01,otherfaith:.04,unaffiliated:.28}},
+  education25:{
+    men:{hs:102419044/114933273,assoc:(9098184+24774707+15856580)/114933273,bachelors:(24774707+15856580)/114933273,graduate:15856580/114933273},
+    women:{hs:(212133681-102419044)/(235910719-114933273),assoc:((20848519-9098184)+(52233014-24774707)+(34699683-15856580))/(235910719-114933273),bachelors:((52233014-24774707)+(34699683-15856580))/(235910719-114933273),graduate:(34699683-15856580)/(235910719-114933273)}
+  },
+  education1824:{
+    men:{hs:.867,assoc:.23,bachelors:.113,graduate:.008},
+    women:{hs:.902,assoc:.29,bachelors:.162,graduate:.012}
+  }
+};
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let state={sex:"men",heightAny:true,races:["any"],marital:"any",body:"any",orientation:"any",religions:["any"],politics:"any",education:"any",children:"any",host:false,last:null};
+const incomeSteps=[0,25000,50000,75000,100000,125000,150000,200000,250000,300000,400000,500000,750000,1000000];
+
+function formatMoney(v){if(v>=1000000)return "$"+(v/1000000).toFixed(v%1000000?1:0)+"M";if(v>=1000)return "$"+Math.round(v/1000)+"K";return "$"+Math.round(v)}
+function formatNumber(n){if(!isFinite(n))return "—";if(n>=1000000)return Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(Math.round(n/1000)*1000);return Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(Math.round(n))}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function erf(x){const sign=x>=0?1:-1;x=Math.abs(x);const a1=.254829592,a2=-.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=.3275911;const t=1/(1+p*x);const y=1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-x*x);return sign*y}
+function normalTail(x,mean,sd){return clamp(0.5*(1-erf((x-mean)/(sd*Math.SQRT2))),0,1)}
+
+function bandCount(b,sex){return sex==="men"?b.men:b.total-b.men}
+function overlapFraction(b,min,max){
+  let upper=(max>=85 && b.plus)?b.hi:Math.min(max+1,b.hi);
+  let lower=Math.max(min,b.lo);
+  return clamp((upper-lower)/(b.hi-b.lo),0,1)
+}
+function adultBase(sex){return DATA.ageBands.reduce((s,b)=>s+bandCount(b,sex),0)}
+function selectedAgeRows(sex,min,max){
+  return DATA.ageBands.map(b=>({b,count:bandCount(b,sex)*overlapFraction(b,min,max)})).filter(x=>x.count>0)
+}
+function ageProbability(sex,min,max){return selectedAgeRows(sex,min,max).reduce((s,x)=>s+x.count,0)/adultBase(sex)}
+function weightedByAge(sex,min,max,fn){
+  const rows=selectedAgeRows(sex,min,max),den=rows.reduce((s,x)=>s+x.count,0);
+  if(!den)return 0;
+  return rows.reduce((s,x)=>s+x.count*fn((x.b.lo+x.b.hi)/2,x.b),0)/den
+}
+function incomeAgeMultiplier(age){
+  if(age<25)return .58;if(age<30)return .82;if(age<35)return 1.02;if(age<45)return 1.18;if(age<55)return 1.22;if(age<65)return 1.08;if(age<75)return .78;return .58
+}
+function incomeTailFromTable(sex,race,threshold){
+  if(threshold<=0)return 1;
+  const key=race==="other"?"all":race;
+  const arr=INCOME_DATA[sex][key]||INCOME_DATA[sex].all;
+  const total=arr.reduce((s,r)=>s+r[2],0);
+  let above=0;
+  for(const [lo,hi,count,mean] of arr){
+    if(hi===null){
+      if(threshold<=lo){above+=count}
+      else{
+        const m=(typeof mean==="number"&&mean>lo)?mean:(lo*1.75);
+        const alpha=Math.max(1.25,m/(m-lo));
+        above+=count*Math.pow(lo/threshold,alpha);
+      }
+    }else if(threshold<=lo){above+=count}
+    else if(threshold<hi){above+=count*((hi-threshold)/(hi-lo))}
+  }
+  return clamp(above/total,0,1)
+}
+function incomeProbability(sex,min,max,threshold,races){
+  const raceList=races.includes("any")?["all"]:races;
+  return weightedByAge(sex,min,max,(age)=>{
+    const adjusted=threshold/incomeAgeMultiplier(age);
+    if(raceList[0]==="all")return incomeTailFromTable(sex,"all",adjusted);
+    let wsum=0,psum=0;
+    for(const r of raceList){const w=DATA.race[r]||0;wsum+=w;psum+=w*incomeTailFromTable(sex,r,adjusted)}
+    return wsum?psum/wsum:0;
+  });
+}
+function raceProbability(races){if(races.includes("any"))return 1;return clamp(races.reduce((s,r)=>s+(DATA.race[r]||0),0),0,1)}
+function maritalRate(sex,age,type){
+  const male=sex==="men";
+  let married,never;
+  if(age<20){married=male?.009:.012;never=.985}
+  else if(age<25){married=male?.12:.16;never=male?.92:.87}
+  else if(age<30){married=male?.34:.42;never=male?.72:.61}
+  else if(age<35){married=male?.49:.53;never=male?.50:.39}
+  else if(age<40){married=male?.57:.60;never=male?.34:.27}
+  else if(age<45){married=male?.62:.62;never=male?.26:.20}
+  else if(age<50){married=male?.65:.63;never=male?.21:.16}
+  else if(age<55){married=male?.67:.63;never=male?.17:.13}
+  else if(age<60){married=male?.67:.61;never=male?.14:.11}
+  else if(age<65){married=male?.66:.60;never=male?.11:.09}
+  else if(age<75){married=male?.69:.53;never=male?.08:.07}
+  else {married=male?.58:.32;never=male?.06:.06}
+  if(type==="married")return married;if(type==="single")return 1-married;if(type==="never")return never;return 1
+}
+function maritalProbability(sex,min,max,type){return type==="any"?1:weightedByAge(sex,min,max,a=>maritalRate(sex,a,type))}
+function bodyRate(sex,age,type){
+  if(type==="any")return 1;
+  let obese,healthy;
+  if(sex==="men"){if(age<40){obese=.343;healthy=.34}else if(age<60){obese=.454;healthy=.22}else{obese=.38;healthy=.25}}
+  else{if(age<40){obese=.368;healthy=.38}else if(age<60){obese=.474;healthy=.25}else{obese=.396;healthy=.30}}
+  if(type==="nonobese")return 1-obese;
+  if(type==="healthy")return healthy;
+  return healthy*(sex==="men"?.55:.48);
+}
+function bodyProbability(sex,min,max,type){return type==="any"?1:weightedByAge(sex,min,max,a=>bodyRate(sex,a,type))}
+function lgbtRate(age){if(age<30)return .23;if(age<50)return .104;if(age<65)return .031;return .023}
+function orientationRate(sex,age,type){
+  if(type==="any")return 1;
+  const scale=sex==="men"?.622:1.167, l=clamp(lgbtRate(age)*scale,0,.5);
+  if(type==="straight")return 1-l;
+  if(type==="gay")return l*(sex==="men"?.446:.219);
+  if(type==="bi")return l*(sex==="men"?.446:.686);
+  return 1;
+}
+function orientationProbability(sex,min,max,type){return type==="any"?1:weightedByAge(sex,min,max,a=>orientationRate(sex,a,type))}
+function religionProbability(sex,rels){if(rels.includes("any"))return 1;return clamp(rels.reduce((s,r)=>s+(DATA.religion[sex][r]||0),0),0,1)}
+function politicsProbability(sex,p){return p==="any"?1:(DATA.politics[sex][p]||0)}
+function educationRate(sex,age,type){if(type==="any")return 1;return (age<25?DATA.education1824[sex]:DATA.education25[sex])[type]||1}
+function educationProbability(sex,min,max,type){return type==="any"?1:weightedByAge(sex,min,max,a=>educationRate(sex,a,type))}
+function noKidsRate(sex,age){
+  if(sex==="men"){
+    if(age<25)return .91;if(age<30)return .76;if(age<35)return .55;if(age<40)return .36;if(age<50)return .236;if(age<65)return .20;return .18;
+  }else{
+    if(age<25)return .86;if(age<30)return .61;if(age<35)return .38;if(age<40)return .23;if(age<50)return .157;if(age<65)return .14;return .13;
+  }
+}
+function childrenProbability(sex,min,max,type){if(type==="any")return 1;const no=weightedByAge(sex,min,max,a=>noKidsRate(sex,a));return type==="nokids"?no:1-no}
+function heightProbability(sex,any,h){if(any)return 1;const d=DATA.height[sex];return normalTail(h,d.mean,d.sd)}
+
+function getSelections(){
+  let min=clamp(parseInt($("#ageMin").value)||18,18,85),max=clamp(parseInt($("#ageMax").value)||85,18,85);if(min>max)[min,max]=[max,min];
+  $("#ageMin").value=min;$("#ageMax").value=max;
+  return{
+    sex:state.sex,min,max,heightAny:state.heightAny,height:+$("#height").value,races:state.races,
+    income:Math.max(0,+$("#incomeCustom").value||0),marital:state.marital,body:state.body,orientation:state.orientation,
+    religions:state.religions,politics:state.politics,education:state.education,children:state.children
+  }
+}
+function calculate(){
+  const s=getSelections();
+  const factors=[
+    ["Age range",ageProbability(s.sex,s.min,s.max)],
+    ["Race / ethnicity",raceProbability(s.races)],
+    ["Height",heightProbability(s.sex,s.heightAny,s.height)],
+    ["Income",incomeProbability(s.sex,s.min,s.max,s.income,s.races)],
+    ["Relationship status",maritalProbability(s.sex,s.min,s.max,s.marital)],
+    ["Body composition",bodyProbability(s.sex,s.min,s.max,s.body)],
+    ["Sexual orientation",orientationProbability(s.sex,s.min,s.max,s.orientation)],
+    ["Faith",religionProbability(s.sex,s.religions)],
+    ["Political alignment",politicsProbability(s.sex,s.politics)],
+    ["Education",educationProbability(s.sex,s.min,s.max,s.education)],
+    ["Children",childrenProbability(s.sex,s.min,s.max,s.children)]
+  ];
+  let p=factors.reduce((x,f)=>x*f[1],1);p=clamp(p,0,1);
+  const base=adultBase(s.sex),count=base*p;
+  state.last={s,factors,p,count,base};
+  revealResult(state.last);
+}
+function rarity(p){
+  const pct=p*100;
+  if(pct>=20)return{label:"Broad lane",n:1,icon:"🎯",color:"var(--green)",line:"Your standards still leave a sizable national pool."};
+  if(pct>=10)return{label:"Selective",n:2,icon:"💎",color:"#71b6ff",line:"Selective, but still a meaningful pool."};
+  if(pct>=3)return{label:"Rare",n:3,icon:"💎",color:"var(--yellow)",line:"Now you're filtering into a noticeably smaller slice."};
+  if(pct>=.5)return{label:"Very rare",n:4,icon:"🦄",color:"var(--orange)",line:"That's a narrow lane before location and mutual attraction."};
+  return{label:"Unicorn territory",n:5,icon:"🦄",color:"var(--red)",line:"And that's before chemistry, location, or whether they want you back."}
+}
+function percentText(p){
+  const pct=p*100;
+  if(pct>=10)return pct.toFixed(1)+"%";
+  if(pct>=1)return pct.toFixed(2)+"%";
+  if(pct>=.01)return pct.toFixed(3)+"%";
+  if(pct>=.0001)return pct.toFixed(5)+"%";
+  return pct>0?pct.toExponential(2)+"%":"0%";
+}
+function revealResult(r){
+  $("#ready").style.display="none";$("#resultLive").style.display="block";$("#breakdown").style.display="block";$("#resultActions").style.display="grid";
+  $("#nextGuest").style.display=state.host?"block":"none";
+  const rr=rarity(r.p);$("#rarityLabel").textContent=rr.label;$("#rarityLabel").style.color=rr.color;$("#icons").textContent=Array(rr.n).fill(rr.icon).join(" ");
+  animatePercent(r.p);const one=r.p>0?Math.max(1,Math.round(1/r.p)):Infinity;
+  $("#onein").textContent=isFinite(one)?`About 1 in ${formatNumber(one)} ${r.s.sex==="men"?"men":"women"}`:"Effectively below model resolution";
+  $("#pool").textContent=`Estimated U.S. pool: ${formatNumber(r.count)} ${r.s.sex==="men"?"men":"women"}`;
+  $("#punchline").textContent=rr.line;
+  const active=r.factors.filter(f=>f[1]<.999).sort((a,b)=>a[1]-b[1]).slice(0,5);
+  $("#killerList").innerHTML=active.length?active.map(f=>`<div class="killer"><span>${f[0]}</span><strong class="retain">${(f[1]*100).toFixed(f[1]<.01?2:1)}% retained</strong></div>`).join(""):`<div class="killer"><span>No restrictive filters yet.</span><strong class="retain">100%</strong></div>`;
+  if(state.host)$("#resultPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function animatePercent(p){
+  const el=$("#percent"),target=p*100,start=performance.now(),dur=750;
+  function frame(t){const q=clamp((t-start)/dur,0,1),ease=1-Math.pow(1-q,4),v=target*ease;el.textContent=percentText(v/100);if(q<1)requestAnimationFrame(frame)}
+  requestAnimationFrame(frame)
+}
+function reset(){
+  state.heightAny=true;state.races=["any"];state.marital="any";state.body="any";state.orientation="any";state.religions=["any"];state.politics="any";state.education="any";state.children="any";state.last=null;
+  $("#ageMin").value=25;$("#ageMax").value=40;$("#height").value=70;$("#incomeCustom").value=0;$("#incomeRange").value=0;updateHeight();updateIncomeUI();
+  ["#maritalChoices","#bodyChoices","#orientationChoices","#politicsChoices","#educationChoices","#childrenChoices"].forEach(sel=>{const xs=$$(sel+" .choice");xs.forEach(x=>x.classList.toggle("active",x.dataset.value==="any"))});
+  ["#raceChoices","#religionChoices"].forEach(sel=>{const xs=$$(sel+" .chip");xs.forEach(x=>x.classList.toggle("active",x.dataset.value==="any"))});
+  $("#heightAny").classList.add("active");$("#ready").style.display="block";$("#resultLive").style.display="none";$("#breakdown").style.display="none";$("#resultActions").style.display="none";$("#nextGuest").style.display="none";
+  window.scrollTo({top:0,behavior:"smooth"})
+}
+function toggleMulti(container,key){
+  $$(container+" .chip").forEach(btn=>btn.addEventListener("click",()=>{
+    const v=btn.dataset.value;
+    if(v==="any"){state[key]=["any"];$$(container+" .chip").forEach(x=>x.classList.toggle("active",x===btn));return}
+    let arr=state[key].filter(x=>x!=="any");if(arr.includes(v))arr=arr.filter(x=>x!==v);else arr.push(v);if(!arr.length)arr=["any"];state[key]=arr;
+    $$(container+" .chip").forEach(x=>x.classList.toggle("active",state[key].includes(x.dataset.value)))
+  }))
+}
+function singleChoice(container,key){
+  $$(container+" .choice").forEach(btn=>btn.addEventListener("click",()=>{state[key]=btn.dataset.value;$$(container+" .choice").forEach(x=>x.classList.toggle("active",x===btn))}))
+}
+function updateHeight(){const v=+$("#height").value;$("#heightLabel").textContent=Math.floor(v/12)+"'"+(v%12)+'"';$("#heightControls").style.opacity=state.heightAny?".42":"1"}
+function setIncome(v){v=clamp(Math.round(v),0,5000000);$("#incomeCustom").value=v;$("#incomeLabel").textContent=formatMoney(v)}
+function updateIncomeUI(){setIncome(+$("#incomeCustom").value||0)}
+
+$$(".seg-btn").forEach(b=>b.addEventListener("click",()=>{state.sex=b.dataset.sex;$$(".seg-btn").forEach(x=>x.classList.toggle("active",x===b));document.querySelector("h1").innerHTML=state.sex==="men"?'BUILD-A-<span class="blue">MAN</span><br><span class="red">CALCULATOR</span>':'BUILD-A-<span class="blue">WOMAN</span><br><span class="red">CALCULATOR</span>'}));
+$("#heightAny").addEventListener("click",()=>{state.heightAny=!state.heightAny;$("#heightAny").classList.toggle("active",state.heightAny);updateHeight()});
+$("#height").addEventListener("input",()=>{state.heightAny=false;$("#heightAny").classList.remove("active");updateHeight()});
+toggleMulti("#raceChoices","races");toggleMulti("#religionChoices","religions");
+singleChoice("#maritalChoices","marital");singleChoice("#bodyChoices","body");singleChoice("#orientationChoices","orientation");singleChoice("#politicsChoices","politics");singleChoice("#educationChoices","education");singleChoice("#childrenChoices","children");
+$("#incomeRange").addEventListener("input",e=>setIncome(incomeSteps[+e.target.value]));
+$("#incomeCustom").addEventListener("input",updateIncomeUI);$$(".preset").forEach(b=>b.addEventListener("click",()=>setIncome(+b.dataset.v)));
+$("#calculateBtn").addEventListener("click",calculate);$("#nextGuest").addEventListener("click",reset);
+$("#hostBtn").addEventListener("click",()=>{state.host=!state.host;document.body.classList.toggle("host",state.host);$("#hostBtn").textContent="Host Mode: "+(state.host?"On":"Off");$("#nextGuest").style.display=(state.host&&state.last)?"block":"none"});
+$("#methodBtn").addEventListener("click",()=>$("#methodModal").classList.add("open"));$("#methodClose").addEventListener("click",()=>$("#methodModal").classList.remove("open"));$("#methodModal").addEventListener("click",e=>{if(e.target.id==="methodModal")e.currentTarget.classList.remove("open")});
+$("#fullBtn").addEventListener("click",()=>{const el=$("#resultPanel");if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()});
+$("#copyBtn").addEventListener("click",async()=>{if(!state.last)return;const r=state.last,txt=`Fresh & Fit Build-A-${r.s.sex==="men"?"Man":"Woman"} Calculator: ${percentText(r.p)} • about 1 in ${formatNumber(Math.max(1,Math.round(1/r.p)))} • estimated U.S. pool ${formatNumber(r.count)}.`;try{await navigator.clipboard.writeText(txt);$("#copyBtn").textContent="Copied ✓"}catch{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();$("#copyBtn").textContent="Copied ✓"}setTimeout(()=>$("#copyBtn").textContent="Copy result",1400)});
+$("#shareBtn").addEventListener("click",()=>{if(!state.last)return;const r=state.last,rr=rarity(r.p),c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
+  x.fillStyle="#050505";x.fillRect(0,0,c.width,c.height);const g=x.createLinearGradient(0,0,1080,0);g.addColorStop(0,"#356df3");g.addColorStop(.49,"#356df3");g.addColorStop(.51,"#f20d18");g.addColorStop(1,"#f20d18");x.fillStyle=g;x.fillRect(70,72,940,8);
+  x.fillStyle="#fff";x.font="900 64px system-ui";x.fillText("FRESH & FIT",70,170);x.font="800 31px system-ui";x.fillStyle="#a6a6ae";x.fillText(`BUILD-A-${r.s.sex==="men"?"MAN":"WOMAN"} CALCULATOR`,70,220);
+  x.textAlign="center";x.fillStyle="#fff";x.font="1000 168px system-ui";x.fillText(percentText(r.p),540,590);x.fillStyle=rr.label.includes("Unicorn")?"#f20d18":"#f5bf35";x.font="900 34px system-ui";x.fillText(rr.label.toUpperCase(),540,660);
+  x.fillStyle="#fff";x.font="800 40px system-ui";x.fillText(`ABOUT 1 IN ${formatNumber(Math.max(1,Math.round(1/r.p)))}`,540,770);x.fillStyle="#a8a8af";x.font="600 30px system-ui";x.fillText(`Estimated U.S. pool: ${formatNumber(r.count)}`,540,825);
+  x.fillStyle="#19191f";x.fillRect(90,930,900,220);x.fillStyle="#d5d5da";x.font="600 27px system-ui";x.fillText("Before chemistry, location, mutual attraction,",540,1010);x.fillText("or whether they want you back.",540,1055);x.fillStyle="#696970";x.font="500 22px system-ui";x.fillText("Modeled U.S. population estimate • Data pack 2026.1",540,1115);
+  x.textAlign="left";x.fillStyle="#555";x.font="500 20px system-ui";x.fillText("fresh & fit • standalone prototype",70,1275);
+  const a=document.createElement("a");a.download="fresh-fit-build-a-man-result.png";a.href=c.toDataURL("image/png");a.click();
+});
+document.addEventListener("keydown",e=>{if($("#methodModal").classList.contains("open")&&e.key==="Escape"){$("#methodModal").classList.remove("open");return}const tag=(e.target.tagName||"").toLowerCase();if(["input","textarea","select"].includes(tag))return;if(e.key==="Enter"){e.preventDefault();calculate()}if(state.host&&e.key.toLowerCase()==="n")reset();if(state.host&&e.key.toLowerCase()==="f")$("#fullBtn").click()});
+updateHeight();updateIncomeUI();
+</script>
+</body>
+</html>
